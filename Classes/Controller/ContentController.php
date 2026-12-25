@@ -380,7 +380,7 @@ class ContentController extends ActionController
                     $selected = ($this->request->hasArgument('cat'.$uid.'_'.$child_uid)) ?	intval($this->request->getArgument('cat'.$uid.'_'.$child_uid)) : 0;
                     $cats[$uid]['childs'][$child_uid]['selected'] = $selected;
                     if ($selected > 0) {
-                        $categoryUids[$uid] = ($categoryUids[$uid]) ? $categoryUids[$uid].",$selected" : $selected;
+                        $categoryUids[$uid] = (isset($categoryUids[$uid]) && $categoryUids[$uid]) ? $categoryUids[$uid].",$selected" : $selected;
                         $search = true;
                     }
                 }
