@@ -340,7 +340,9 @@ Version     Änderungen
 
             Der Datei-Upload funktioniert nun komplett mit TYPO3-Methoden.
 
-14.2.4      Bugfix: backend-module-icon
+14.2.4      Migration-Skript für list_type nach CType wieder hinzugefügt.
+
+            Bugfix: backend-module-icon
 
             Bugfix: Warning bei leerem Array ausgebaut.
 

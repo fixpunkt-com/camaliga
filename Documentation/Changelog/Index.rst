@@ -336,7 +336,9 @@ Version     Changes
 
             File-uploads works now with TYPO3 methods.
 
-14.2.4      Bugfix: backend-module-icon
+14.2.4      Migration-script for list_type to CType added again.
+
+            Bugfix: backend-module-icon
 
             Bugfix: empty array warning.
 
