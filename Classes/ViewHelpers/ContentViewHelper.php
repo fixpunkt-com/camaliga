@@ -1,8 +1,10 @@
 <?php
+declare(strict_types=1);
 namespace Quizpalme\Camaliga\ViewHelpers;
 
-use Quizpalme\Camaliga\Domain\Repository\ContentRepository;
-use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractTagBasedViewHelper;
+use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Content-ViewHelper
@@ -12,7 +14,7 @@ use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractTagBasedViewHelper;
  *
  * @package camaliga
  */
-class ContentViewHelper extends AbstractTagBasedViewHelper
+class ContentViewHelper extends AbstractViewHelper
 {
 	/**
 	 * As this ViewHelper renders HTML, the output must not be escaped.
@@ -22,21 +24,14 @@ class ContentViewHelper extends AbstractTagBasedViewHelper
 	protected $escapeOutput = false;
 	
 	/**
-  * contentRepository
-  *
-  * @var ContentRepository
-  */
- protected $contentRepository = NULL;
+	 * @return void
+	 */
+	public function initializeArguments(): void
+	{
+	    parent::initializeArguments();
+	    $this->registerArgument('param', 'string', 'String for rendering', true);
+	}
 	
-	/**
-      * Constructor
-      */
-     public function __construct(\Quizpalme\Camaliga\Domain\Repository\ContentRepository $contentRepository)
-     {
-         parent::__construct();
-         $this->contentRepository = $contentRepository;
-     }
-
 	/**
 	 * Content-ViewHelper
 	 *
@@ -44,6 +39,8 @@ class ContentViewHelper extends AbstractTagBasedViewHelper
 	 */
 	public function render(): string
 	{
+	    $uid = 0;
+	    $request = $this->getRequest();
 	    if (isset($_GET['tx_camaliga_show']))
 	        $camaligaArray = $_GET['tx_camaliga_show'];
 	    else if (isset($_POST['tx_camaliga_show']))
@@ -54,14 +51,23 @@ class ContentViewHelper extends AbstractTagBasedViewHelper
             $camaligaArray = $_POST['tx_camaliga_showextended'];
         else
 	    	$camaligaArray = [];
-        if (isset($camaligaArray['content']))
+	   	if (isset($camaligaArray['content'])) {
 	        $uid = intval($camaligaArray['content']);
-        else
-            $uid = 0;
+	    } else {
+	        /** @var \Psr\Http\Message\ServerRequestInterface $request */
+	        $pageArguments = $request->getAttribute('routing');
+	        $arguments = $pageArguments->getRouteArguments();
+	        if (isset($arguments['tx_camaliga_show']) && isset($arguments['tx_camaliga_show']['content'])) {
+	            $uid = intval($arguments['tx_camaliga_show']['content']);
+	        } else if (isset($arguments['tx_camaliga_showextended']) && isset($arguments['tx_camaliga_showextended']['content'])) {
+	            $uid = intval($arguments['tx_camaliga_showextended']['content']);
+	        }
+	    }
 	    //$lang = intval($_GET['L']);
+        $contentRepository = GeneralUtility::makeInstance(\Quizpalme\Camaliga\Domain\Repository\ContentRepository::class);
         $row = [];
         if ($uid > 0) {
-            $entry = $this->contentRepository->findOneByUid2($uid);
+            $entry = $contentRepository->findOneByUid2($uid);
             if ($entry && $entry->getUid()) {
             	$row['camaliga_title'] = $entry->getTitle();
                 $row['camaliga_shortdesc'] = $entry->getShortdesc();
@@ -85,7 +91,16 @@ class ContentViewHelper extends AbstractTagBasedViewHelper
 		return str_replace(
 			array_keys($row),
 			array_values($row),
-			(string) $this->additionalArguments['param']
+		    (string) $this->arguments['param']
 		);
+	}
+	
+	
+	private function getRequest(): ServerRequestInterface|null
+	{
+	    if ($this->renderingContext->hasAttribute(ServerRequestInterface::class)) {
+	        return $this->renderingContext->getAttribute(ServerRequestInterface::class);
+	    }
+	    return null;
 	}
 }

@@ -339,4 +339,10 @@ Version     Änderungen
 14.2.0      TypoScript-Dateien nach .typoscript umbenannt.
 
             Der Datei-Upload funktioniert nun komplett mit TYPO3-Methoden.
+
+14.2.4      Bugfix: backend-module-icon
+
+            Bugfix: Warning bei leerem Array ausgebaut.
+
+            Bugfix: content-ViewHelper gefixt wenn Routing im Einsatz.            
 ==========  =====================================================================================================================

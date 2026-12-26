@@ -1,6 +1,6 @@
 # camaliga
 
-Version 14.2.3
+Version 14.2.4
 
 A carousel/gallery/map/list extension that can use the TYPO3 categories and different jQuery-plugins like Slick.
 Bootstrap 5 support. Indexer for ke_search. Many features.
@@ -67,3 +67,6 @@ Version 14.2.3:
 - Migration-script for list_type to CType added again.
 - Bugfix: backend-module-icon
 - Bugfix: empty array warning.
+
+Version 14.2.4:
+- Bugfix: content-ViewHelper fixed when using Routing.

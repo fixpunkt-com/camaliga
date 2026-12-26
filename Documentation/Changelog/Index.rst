@@ -335,4 +335,10 @@ Version     Changes
 14.2.0      TypoScript files renamed to .typoscript
 
             File-uploads works now with TYPO3 methods.
+
+14.2.4      Bugfix: backend-module-icon
+
+            Bugfix: empty array warning.
+
+            Bugfix: content-ViewHelper fixed when using Routing.            
 ==========  ==============================================================================================================================
