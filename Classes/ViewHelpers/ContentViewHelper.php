@@ -41,18 +41,38 @@ class ContentViewHelper extends AbstractViewHelper
 	{
 	    $uid = 0;
 	    $request = $this->getRequest();
-	    if (isset($_GET['tx_camaliga_show']))
+	    /** @var \TYPO3\CMS\Frontend\Page\PageInformation $pageInformation */
+	    $pageInformation = $request->getAttribute('frontend.page.information');
+	    $params = [];
+	    $key = 'tx_camaliga_show';
+	    $chash = '';
+	    if (isset($_GET['tx_camaliga_show'])) {
 	        $camaligaArray = $_GET['tx_camaliga_show'];
-	    else if (isset($_POST['tx_camaliga_show']))
-	    	$camaligaArray = $_POST['tx_camaliga_show'];
-	    else if (isset($_GET['tx_camaliga_showextended']))
-            $camaligaArray = $_GET['tx_camaliga_showextended'];
-        else if (isset($_POST['tx_camaliga_showextended']))
-            $camaligaArray = $_POST['tx_camaliga_showextended'];
-        else
+	        $chash = (isset($_GET['cHash'])) ? $_GET['cHash'] : '';
+	    } else if (isset($_POST['tx_camaliga_show'])) {
+	        $camaligaArray = $_POST['tx_camaliga_show'];
+	        $chash = (isset($_POST['cHash'])) ? $_POST['cHash'] : '';
+	    } else if (isset($_GET['tx_camaliga_showextended'])) {
+	        $key = 'tx_camaliga_showextended';
+	        $camaligaArray = $_GET['tx_camaliga_showextended'];
+	        $chash = (isset($_GET['cHash'])) ? $_GET['cHash'] : '';
+	    } else if (isset($_POST['tx_camaliga_showextended'])) {
+	        $key = 'tx_camaliga_showextended';
+	        $camaligaArray = $_POST['tx_camaliga_showextended'];
+	        $chash = (isset($_POST['cHash'])) ? $_POST['cHash'] : '';
+	    } else {
 	    	$camaligaArray = [];
+	    }
 	   	if (isset($camaligaArray['content'])) {
-	        $uid = intval($camaligaArray['content']);
+	        $params['id'] = (string) $pageInformation->getId();
+	        $params[$key . '[action]'] = $camaligaArray['action'];
+	        $params[$key . '[controller]'] = $camaligaArray['controller'];
+	        $params[$key . '[content]'] = $camaligaArray['content'];
+	        $cacheHashCalculator = GeneralUtility::makeInstance(\TYPO3\CMS\Frontend\Page\CacheHashCalculator::class);
+	        $calculated = $cacheHashCalculator->calculateCacheHash($params);
+	        if ($chash == $calculated) {
+	            $uid = intval($camaligaArray['content']);
+	        }
 	    } else {
 	        /** @var \Psr\Http\Message\ServerRequestInterface $request */
 	        $pageArguments = $request->getAttribute('routing');
@@ -66,6 +86,23 @@ class ContentViewHelper extends AbstractViewHelper
 	    //$lang = intval($_GET['L']);
         $contentRepository = GeneralUtility::makeInstance(\Quizpalme\Camaliga\Domain\Repository\ContentRepository::class);
         $row = [];
+        $row['camaliga_title'] = '???';
+        $row['camaliga_shortdesc'] = '';
+        $row['camaliga_link'] = '';
+        $row['camaliga_image'] = '';
+        $row['camaliga_street'] = '';
+        $row['camaliga_zip'] = '';
+        $row['camaliga_city'] = '';
+        $row['camaliga_country'] = '';
+        $row['camaliga_person'] = '';
+        $row['camaliga_phone'] = '';
+        $row['camaliga_mobile'] = '';
+        $row['camaliga_email'] = '';
+        $row['camaliga_latitude'] = '';
+        $row['camaliga_longitude'] = '';
+        $row['camaliga_custom1'] = '';
+        $row['camaliga_custom2'] = '';
+        $row['camaliga_custom3'] = '';
         if ($uid > 0) {
             $entry = $contentRepository->findOneByUid2($uid);
             if ($entry && $entry->getUid()) {
